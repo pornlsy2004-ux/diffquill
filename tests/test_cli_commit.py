@@ -7,7 +7,7 @@ from diffquill.cli import main
 
 
 def _git(cwd: Path, *args: str) -> None:
-    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
+    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, encoding="utf-8")
 
 
 def test_commit_dry_run_with_fake(tmp_path: Path, monkeypatch, capsys):

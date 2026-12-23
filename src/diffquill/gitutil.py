@@ -17,7 +17,8 @@ def _run(args: List[str], cwd: Optional[Path] = None) -> str:
             args,
             cwd=str(cwd) if cwd else None,
             capture_output=True,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
         )
     except FileNotFoundError as exc:

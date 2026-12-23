@@ -9,7 +9,7 @@ from diffquill.gitutil import GitError, commit, list_repo_files, repo_root, stag
 
 
 def _git(cwd: Path, *args: str) -> None:
-    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
+    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, encoding="utf-8")
 
 
 @pytest.fixture
@@ -25,14 +25,16 @@ def repo(tmp_path: Path) -> Path:
 
 def test_staged_diff_and_commit(repo: Path, monkeypatch):
     monkeypatch.chdir(repo)
-    (repo / "app.py").write_text("print('hello')\n", encoding="utf-8")
-    _git(repo, "add", "app.py")
+    app = repo / "examples" / "app.py"
+    app.parent.mkdir()
+    app.write_text("print('café')\n", encoding="utf-8")
+    _git(repo, "add", str(app))
     diff = staged_diff(repo)
-    assert "app.py" in diff
+    assert "+print('café')" in diff
     out = commit("fix: greeting", repo)
     assert "fix: greeting" in out or out.strip() != ""
     files = list_repo_files(repo)
-    assert "app.py" in files
+    assert app.relative_to(repo) in {Path(name) for name in files}
     assert repo_root(repo) == repo.resolve()
 
 
