@@ -14,6 +14,12 @@ pytest
 ruff check .
 ```
 
+## Testing on Windows
+
+Activate the environment from PowerShell with `.\.venv\Scripts\Activate.ps1`,
+then run `python -m pytest`. Treat tracked file names from Git as paths when
+asserting against local paths. Tests that capture Git output decode it as UTF-8.
+
 ## Workflow
 
 1. Pick an issue (look for `good first issue`) or open one describing your idea.
