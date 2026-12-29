@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 
 from diffquill.cli import main
+from diffquill.commands import commit
 
 
 def _git(cwd: Path, *args: str) -> None:
@@ -27,6 +28,30 @@ def test_commit_dry_run_with_fake(tmp_path: Path, monkeypatch, capsys):
     assert code == 0
     assert "Proposed commit message" in captured.out
     assert "dry-run" in captured.out
+
+
+def test_commit_menu_uses_configured_language(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("DIFFQUILL_CONFIG", str(tmp_path / "config.toml"))
+    monkeypatch.delenv("DIFFQUILL_LANGUAGE", raising=False)
+    assert main(["config", "set", "language", "zh"]) == 0
+    monkeypatch.setattr(commit, "staged_diff", lambda: "+example")
+    messages = []
+    monkeypatch.setattr(commit, "git_commit", lambda text: messages.append(text) or "")
+    replies = iter(["?", "r", "e", "docs: 更新示例", "q"])
+    monkeypatch.setattr("builtins.input", lambda _: next(replies))
+
+    assert main(["commit", "--provider", "fake"]) == 0
+    output = capsys.readouterr().out
+    assert output.count("[r] 重新生成") == 2
+    assert "请选择 a / e / r / q" in output
+    assert "请输入新的提交信息" in output
+    assert messages == ["docs: 更新示例"]
+
+    assert main(["commit", "--provider", "fake", "--lang", "en"]) == 1
+    output = capsys.readouterr().out
+    assert "[r] regenerate" in output
+    assert "aborted" in output
+    assert messages == ["docs: 更新示例"]
 
 
 def test_readme_dry_run_with_fake(tmp_path: Path, monkeypatch, capsys):

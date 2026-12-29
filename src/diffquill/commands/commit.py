@@ -13,20 +13,25 @@ from diffquill.prompts import commit_system, commit_user
 from diffquill.providers import ProviderError, build_provider
 
 
-def _prompt_choice(message: str) -> str:
+def _prompt_choice(chinese: bool) -> str:
     print()
-    print(message)
-    print("  [a] accept   [e] edit   [r] regenerate   [q] quit")
+    if chinese:
+        print("下一步？")
+        print("  [a] 接受   [e] 编辑   [r] 重新生成   [q] 退出")
+    else:
+        print("What next?")
+        print("  [a] accept   [e] edit   [r] regenerate   [q] quit")
     while True:
         choice = input("> ").strip().lower()
         if choice in ("a", "e", "r", "q"):
             return choice
-        print("please choose a / e / r / q")
+        print("请选择 a / e / r / q" if chinese else "please choose a / e / r / q")
 
 
 def run_commit(args: argparse.Namespace) -> int:
     cfg = load_config()
-    language = args.lang or cfg.get("language", "en")
+    language = str(args.lang or cfg.get("language", "en")).lower()
+    chinese = language.startswith("zh") and not (args.yes or args.dry_run)
     if args.provider:
         cfg["provider"] = args.provider
 
@@ -45,7 +50,7 @@ def run_commit(args: argparse.Namespace) -> int:
     message: Optional[str] = None
     while True:
         try:
-            message = provider.complete(commit_system(str(language)), commit_user(diff)).strip()
+            message = provider.complete(commit_system(language), commit_user(diff)).strip()
         except ProviderError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 1
@@ -53,7 +58,7 @@ def run_commit(args: argparse.Namespace) -> int:
         if message.startswith("```"):
             message = message.strip("`").strip()
         print()
-        print("Proposed commit message:")
+        print("建议的提交信息：" if chinese else "Proposed commit message:")
         print("─" * 40)
         print(message)
         print("─" * 40)
@@ -61,14 +66,14 @@ def run_commit(args: argparse.Namespace) -> int:
         if args.yes or args.dry_run:
             break
 
-        choice = _prompt_choice("What next?")
+        choice = _prompt_choice(chinese)
         if choice == "a":
             break
         if choice == "q":
-            print("aborted")
+            print("已取消" if chinese else "aborted")
             return 1
         if choice == "e":
-            print("Enter new message (single line):")
+            print("请输入新的提交信息（单行）：" if chinese else "Enter new message (single line):")
             edited = input("> ").strip()
             if edited:
                 message = edited
