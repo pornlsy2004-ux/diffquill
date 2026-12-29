@@ -37,6 +37,10 @@ diffquill commit --dry-run            # preview only
 diffquill readme --dry-run
 ```
 
+Set `diffquill config set language zh` to see the interactive commit menu in
+Chinese. The shortcuts stay `a`, `e`, `r`, and `q`. Use `diffquill commit --lang en`
+for a single English session. Command-line help stays in English.
+
 ### Environment variables
 
 | Variable | Purpose |
