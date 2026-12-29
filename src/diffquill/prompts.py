@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 
-def commit_system(language: str) -> str:
+def commit_system(language: str, *, short: bool = False) -> str:
     lang = "Chinese" if language.startswith("zh") else "English"
-    return (
+    prompt = (
         "You write concise Git commit messages using Conventional Commits "
         "(type(optional-scope): subject). "
         f"Write the message in {lang}. "
         "Reply with ONLY the commit message, no quotes or explanation. "
         "Subject line under 72 characters. Use types like feat, fix, docs, refactor, test, chore."
     )
+    if short:
+        prompt += " Return a single subject line only, with no body or footer."
+    return prompt
 
 
 def commit_user(diff: str) -> str:

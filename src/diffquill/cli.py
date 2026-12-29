@@ -22,6 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_commit = sub.add_parser("commit", help="propose a commit message from the staged diff")
     p_commit.add_argument("--dry-run", action="store_true", help="print message only; skip commit")
     p_commit.add_argument("--yes", "-y", action="store_true", help="accept proposal; skip prompt")
+    p_commit.add_argument("--short", action="store_true", help="request a subject line only")
     p_commit.add_argument("--lang", choices=("en", "zh"), help="output language")
     p_commit.add_argument("--provider", help="override provider (openai|gemini|ollama|fake)")
     p_commit.set_defaults(func=run_commit)

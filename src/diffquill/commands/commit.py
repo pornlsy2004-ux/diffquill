@@ -42,10 +42,11 @@ def run_commit(args: argparse.Namespace) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
+    system = commit_system(str(language), short=args.short)
     message: Optional[str] = None
     while True:
         try:
-            message = provider.complete(commit_system(str(language)), commit_user(diff)).strip()
+            message = provider.complete(system, commit_user(diff)).strip()
         except ProviderError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 1

@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 
 from diffquill.cli import main
+from diffquill.providers.fake import FakeProvider
 
 
 def _git(cwd: Path, *args: str) -> None:
@@ -27,6 +28,20 @@ def test_commit_dry_run_with_fake(tmp_path: Path, monkeypatch, capsys):
     assert code == 0
     assert "Proposed commit message" in captured.out
     assert "dry-run" in captured.out
+
+
+def test_short_commit_requests_only_a_subject(monkeypatch):
+    provider = FakeProvider()
+    monkeypatch.setattr("diffquill.commands.commit.staged_diff", lambda: "+example")
+    monkeypatch.setattr("diffquill.commands.commit.build_provider", lambda *a, **kw: provider)
+    args = ["commit", "--dry-run", "--provider", "fake", "--lang", "zh"]
+    assert main(args) == 0
+    assert main([*args, "--short"]) == 0
+    normal, short = provider.calls
+    assert "single subject line" not in normal["system"]
+    assert "single subject line" in short["system"]
+    assert "Chinese" in short["system"]
+    assert normal["user"] == short["user"]
 
 
 def test_readme_dry_run_with_fake(tmp_path: Path, monkeypatch, capsys):

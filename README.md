@@ -34,6 +34,7 @@ diffquill config set language en
 git add -p
 diffquill commit                      # interactive
 diffquill commit --dry-run            # preview only
+diffquill commit --short              # ask for just the subject line, without a body
 diffquill readme --dry-run
 ```
 
